@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Animal_tiger
+  m_Controller: {fileID: 9100000, guid: 21cd95cd0fe63d843af224566dbd79c7, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: f29a0dc3098d5ba42888a65e309ccfde, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 5ed08396ce38d8c458818c8d5ec5bb60, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 69b567e62b3356a41a2d4cb220271043, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 87e710ad8cd4c9e479e94ec8c6f5b3dd, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 51d50155a3b3675459f5777e3e793394, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 480e8ef17da4dba4b8cdb65b2258cbfe, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: e936858c1890aff4dbb38ebd879be587, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ec60e67760b9ba049b10032a6d592010, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 14d3ab1ffa9b22e4cb6456bb27e9eb94, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 242656aac61a80e478da9eeee61e01f8, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a06355df01aeeb84197193009c3ba49b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b8ff7a1f91fad51448a8ab715cae6969, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: eb3dae5ac0568aa4e868f7a80360ccda, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: fdd56dbea42873249a350ae029cdd77f, type: 2}

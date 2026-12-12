@@ -1,0 +1,17 @@
+Utilizei a AI em diversos pontos.
+Gereção de referências visuais baseadas na minha idéia ( gerir recursos entre os animais e direção artística ).
+Utilizei ela na busca de assets candidatos no site.
+Utilizei ela para otimizar Meshs, materiais, arquivos de imagem e textura ( redução de canais de cores não utilizadas e resoluções ).
+Utilizei para gerar scripts automatizados de geração de builds mais leves + link local para teste na web.
+Utilizei na montagem de cena seguindo a referência gerada e os assets encontrados.
+Utilizei para revisão de código feito por mim.
+Utilizei para montagem de animators, transições e calibragem das animações.
+Utilizei para análise de custo em cada passo executado no desenvolvimento ( desde a remoção/adição de um pacote ou modelo até o impacto de algum código criado ).
+Utilizei para teste de diferentes resoluções de forma automatizada.
+Utilizei para criar a CI/CD de publicação no GitHub pages a cada nova versão publicada por Tag seguindo o padrão vx.x.x
+
+Por fim, revisão e formatação de texto para o GDD. ( Não foi utilizada para geração de texto, apenas revisão gramatical e formatação ).
+
+AIs utilizadas : Gemini para geração de sprites ( HUD ), Claude Sonnet e Opus como Assistente de desenvolvimento geral ( citado acima ) e GPT para geração de referências visuais.
+
+Utilizado para coletar métricas para tradeoffs ( usar plugin / criar do zero )

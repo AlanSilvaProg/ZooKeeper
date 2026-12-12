@@ -1,0 +1,4 @@
+interface IService
+{
+    void DoRegistry();
+}

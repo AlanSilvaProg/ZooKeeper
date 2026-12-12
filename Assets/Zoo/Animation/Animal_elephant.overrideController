@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Animal_elephant
+  m_Controller: {fileID: 9100000, guid: 21cd95cd0fe63d843af224566dbd79c7, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: f29a0dc3098d5ba42888a65e309ccfde, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 09880070ac7acd942b45b7e536a84909, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 69b567e62b3356a41a2d4cb220271043, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6c0d00c3caac84f4ab9b3fce00522a8f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 51d50155a3b3675459f5777e3e793394, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c6131c68e17caf948bce329b4b996e8f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: e936858c1890aff4dbb38ebd879be587, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6a1dab70adf6c18488c881c259e24fc7, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 14d3ab1ffa9b22e4cb6456bb27e9eb94, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 7658a225d62637947afe06558ae6c3a6, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a06355df01aeeb84197193009c3ba49b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4ef3aa2c3b3ae004cb489838886b8621, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: eb3dae5ac0568aa4e868f7a80360ccda, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 5abcce68920939740a58e24ea6b5d720, type: 2}
