@@ -5,22 +5,13 @@ using UnityEngine.UI;
 
 public class CollectFlyEffect : Service, ICollectFlyEffect
 {
-    [Serializable]
-    private struct FlyTarget
-    {
-        public CollectableType Type;
-        public Sprite Sprite;
-        public RectTransform Target;
-        public TweenAnimation Pulse;
-    }
-
     private class Flyer
     {
         public RectTransform Rect;
         public Image Image;
         public CollectableType Type;
         public int Amount;
-        public int TargetIndex;
+        public InventoryItemDisplay Display;
         public Vector2 Origin;
         public Vector2 Burst;
         public Vector2 Control;
@@ -31,7 +22,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
 
     [SerializeField] private RectTransform _container;
     [SerializeField] private Material _material;
-    [SerializeField] private FlyTarget[] _targets;
+    [SerializeField] private InventoryItemDisplay[] _displays;
     [SerializeField] private int _maxFlyers = 10;
     [SerializeField] private Vector2 _flyerSize = new Vector2(72f, 72f);
     [SerializeField] private float _burstRadius = 180f;
@@ -71,10 +62,11 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         if (_inventory == null) ServiceLocator.TryGet(out _inventory);
         if (_camera == null) _camera = Camera.main;
 
-        int targetIndex = FindTarget(type);
+        InventoryItemDisplay display = FindDisplay(type);
 
-        if (targetIndex < 0 || _camera == null || _container == null)
+        if (display == null || _camera == null || _container == null)
         {
+            Debug.LogError("CollectFlyEffect: no display, camera or container for " + type + ", collecting instantly.");
             _inventory?.Collect(type, amount);
             return;
         }
@@ -82,8 +74,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         Vector3 screen = _camera.WorldToScreenPoint(worldPosition);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screen, null, out Vector2 origin);
 
-        FlyTarget target = _targets[targetIndex];
-        Vector2 end = _container.InverseTransformPoint(target.Target.position);
+        Vector2 end = _container.InverseTransformPoint(display.Target.position);
 
         int count = Mathf.Min(amount, Mathf.Max(1, _maxFlyers));
         int share = amount / count;
@@ -99,14 +90,14 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
 
             flyer.Type = type;
             flyer.Amount = share + (i < rest ? 1 : 0);
-            flyer.TargetIndex = targetIndex;
+            flyer.Display = display;
             flyer.Origin = origin;
             flyer.Burst = origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
             flyer.End = end;
             flyer.Control = (flyer.Burst + end) * 0.5f + Vector2.up * _arcHeight * UnityEngine.Random.Range(0.6f, 1.2f);
             flyer.Elapsed = -_stagger * i;
             flyer.Started = false;
-            flyer.Image.sprite = target.Sprite;
+            flyer.Image.sprite = display.Sprite;
             flyer.Rect.anchoredPosition = origin;
             flyer.Rect.localScale = Vector3.zero;
 
@@ -182,8 +173,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
     {
         _inventory?.Collect(flyer.Type, flyer.Amount);
 
-        TweenAnimation pulse = _targets[flyer.TargetIndex].Pulse;
-        if (pulse != null) pulse.Play();
+        flyer.Display.Hit();
 
         flyer.Rect.gameObject.SetActive(false);
         _pool.Push(flyer);
@@ -209,13 +199,16 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         return flyer;
     }
 
-    private int FindTarget(CollectableType type)
+    private InventoryItemDisplay FindDisplay(CollectableType type)
     {
-        for (int i = 0; i < _targets.Length; i++)
+        if (_displays == null) return null;
+
+        for (int i = 0; i < _displays.Length; i++)
         {
-            if (_targets[i].Type == type && _targets[i].Target != null) return i;
+            InventoryItemDisplay display = _displays[i];
+            if (display != null && display.Type == type && display.Target != null) return display;
         }
 
-        return -1;
+        return null;
     }
 }
