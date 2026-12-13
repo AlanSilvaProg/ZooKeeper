@@ -39,6 +39,7 @@ public class AnimalTreatController : MonoBehaviour
 
     private void NextAnimalUnlocked()
     {
+        _animals[_currentAnimalIndex].TreatFinished += CurrentAnimalTreatFinished;
         _animals[_currentAnimalIndex].EnableState(true);
     }
 }

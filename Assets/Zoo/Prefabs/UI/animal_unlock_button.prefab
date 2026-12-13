@@ -106,9 +106,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d33af50d76ec0347bbd84907a3acb19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalUnlockButton
+  _renderer: {fileID: 4182110068449624235}
   _appearTween: {fileID: 8937527278270217606}
   _disappearTween: {fileID: 298685368486311623}
-  _starCost: 100
+  _starCost: 10
 --- !u!114 &8937527278270217606
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class AnimalUnlockButton : MonoBehaviour
+public class AnimalUnlockButton : Clickable
 {
     [SerializeField] private TweenAnimation _appearTween;
     [SerializeField] private TweenAnimation _disappearTween;
@@ -18,7 +18,7 @@ public class AnimalUnlockButton : MonoBehaviour
         UnlockEvent += successCallback;
     }
 
-    public void OnClick()
+    public override void Click()
     {
         if (!_inventory.Use(CollectableType.STAR, _starCost)) return;
 
