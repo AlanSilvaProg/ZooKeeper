@@ -8,8 +8,11 @@ public class Animal : Clickable
     [SerializeField] private AnimalNeedBalloon _needBalloon;
     [SerializeField] private TweenAnimation[] _happyTweens;
     [SerializeField] private Transform _rewardOrigin;
+    [SerializeField] private Transform _visitorViewPoint;
     [SerializeField] private int _treatStarReward = 10;
     [SerializeField] private int _petStarReward = 2;
+
+    public Transform VisitorViewPoint => _visitorViewPoint;
 
     public event Action TreatFinished;
 

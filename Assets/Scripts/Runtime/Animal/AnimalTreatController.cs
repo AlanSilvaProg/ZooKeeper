@@ -1,11 +1,20 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class AnimalTreatController : MonoBehaviour
+public class AnimalTreatController : Service, IUnlockedAnimals
 {
     [SerializeField] private Animal[] _animals;
     [SerializeField] private AnimalUnlockButton[] _unlockButtonDisplayTween;
 
+    private readonly List<Animal> _unlocked = new List<Animal>();
+
     private int _currentAnimalIndex;
+
+    public IReadOnlyList<Animal> Unlocked => _unlocked;
+
+    public override void DoRegistry() => ServiceLocator.Register<IUnlockedAnimals>(this);
+
+    private void OnDestroy() => ServiceLocator.Unregister<IUnlockedAnimals>(this);
 
     private void Start()
     {
@@ -20,6 +29,7 @@ public class AnimalTreatController : MonoBehaviour
         }
 
         _animals[_currentAnimalIndex].EnableState(true, true);
+        _unlocked.Add(_animals[_currentAnimalIndex]);
         _animals[_currentAnimalIndex].TreatFinished += CurrentAnimalTreatFinished;
     }
 
@@ -41,5 +51,6 @@ public class AnimalTreatController : MonoBehaviour
     {
         _animals[_currentAnimalIndex].TreatFinished += CurrentAnimalTreatFinished;
         _animals[_currentAnimalIndex].EnableState(true);
+        _unlocked.Add(_animals[_currentAnimalIndex]);
     }
 }

@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7498503889242137137}
+  - component: {fileID: 7656210990805535636}
+  - component: {fileID: 5812438079111686387}
   m_Layer: 0
   m_Name: Visitor_04
   m_TagString: Untagged
@@ -33,6 +35,57 @@ Transform:
   - {fileID: 8836519910991756531}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7656210990805535636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716968995719546203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d9a197d15f467349b503846088c9c14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Visitor
+  _animator: {fileID: 7253543922297792640}
+  _agent: {fileID: 5812438079111686387}
+  _bubble: {fileID: 1525811206293783940}
+  _bubbleText: {fileID: 2424681756465730463}
+  _observeDuration: {x: 2, y: 4}
+  _randomStopDuration: {x: 1.5, y: 3}
+  _randomStopChance: 0.15
+  _speedRange: {x: 2.2, y: 2.8}
+  _walkingPriority: {x: 30, y: 90}
+  _standingPriority: 10
+  _faceSpeed: 360
+  _curveMinDistance: 8
+  _curveOffset: 1.2
+  _moveTimeout: 90
+  _slotRetries: 1
+  _starReward: 1
+  _bubbleDuration: 1.2
+--- !u!195 &5812438079111686387
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716968995719546203}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.4
+  m_Speed: 2.5
+  m_Acceleration: 6
+  avoidancePriority: 50
+  m_AngularSpeed: 240
+  m_StoppingDistance: 0.1
+  m_AutoTraverseOffMeshLink: 0
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: -0.03
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1001 &3990412726765757881
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -130,6 +183,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bba03beb6b7763845b570ccb9a192ee3, type: 3}
+--- !u!1 &1525811206293783940 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2471365752559607869, guid: bba03beb6b7763845b570ccb9a192ee3, type: 3}
+  m_PrefabInstance: {fileID: 3990412726765757881}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2424681756465730463 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1641271851584894502, guid: bba03beb6b7763845b570ccb9a192ee3, type: 3}
+  m_PrefabInstance: {fileID: 3990412726765757881}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &8836519910991756531 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5602877270013663562, guid: bba03beb6b7763845b570ccb9a192ee3, type: 3}
