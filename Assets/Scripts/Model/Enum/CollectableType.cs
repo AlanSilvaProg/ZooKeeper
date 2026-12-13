@@ -2,5 +2,6 @@ public enum CollectableType
 {
     WATER,
     APPLE,
-    HYE
+    HYE,
+    STAR
 }

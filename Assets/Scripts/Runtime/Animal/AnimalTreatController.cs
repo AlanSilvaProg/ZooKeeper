@@ -1,0 +1,44 @@
+using UnityEngine;
+
+public class AnimalTreatController : MonoBehaviour
+{
+    [SerializeField] private Animal[] _animals;
+    [SerializeField] private AnimalUnlockButton[] _unlockButtonDisplayTween;
+
+    private int _currentAnimalIndex;
+
+    private void Start()
+    {
+        if (_animals == null || _animals.Length == 0) 
+            throw new MissingReferenceException($"No animals was found as hierarchy children of the object: {name}");
+
+        _currentAnimalIndex = 0;
+
+        for (int i = 0; i < _animals.Length; i++)
+        {
+            _animals[i].EnableState(false);
+        }
+
+        _animals[_currentAnimalIndex].EnableState(true, true);
+        _animals[_currentAnimalIndex].TreatFinished += CurrentAnimalTreatFinished;
+    }
+
+    private void CurrentAnimalTreatFinished()
+    {
+        _animals[_currentAnimalIndex].TreatFinished -= CurrentAnimalTreatFinished;
+        _currentAnimalIndex++;
+
+        if(_currentAnimalIndex >= _animals.Length)
+        {
+            //ToDo Call To Action Service
+            return;
+        }
+
+        _unlockButtonDisplayTween[_currentAnimalIndex].DisplayUnlockButton(NextAnimalUnlocked);
+    }
+
+    private void NextAnimalUnlocked()
+    {
+        _animals[_currentAnimalIndex].EnableState(true);
+    }
+}

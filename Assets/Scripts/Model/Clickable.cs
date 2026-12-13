@@ -4,10 +4,9 @@ public abstract class Clickable : MonoBehaviour, IClickable
 {
     [SerializeField] private Renderer _renderer;
 
-    private bool _isVisible;
+    public bool IsVisible => _renderer != null && _renderer.isVisible;
 
-    public bool IsVisible => _isVisible;
-
+#if UNITY_EDITOR
     protected virtual void OnValidate()
     {
         if(_renderer == null)
@@ -15,25 +14,15 @@ public abstract class Clickable : MonoBehaviour, IClickable
              TryGetComponent<Renderer>(out _renderer);
         }
     }
+#endif
 
-    /// <summary>
-    /// Registers this clickable. Derived classes overriding this must call base.OnEnable().
-    /// </summary>
     protected virtual void OnEnable() => ClickableRegistry.Register(this);
 
-    /// <summary>
-    /// Unregisters this clickable. Derived classes overriding this must call base.OnDisable().
-    /// </summary>
     protected virtual void OnDisable() => ClickableRegistry.Unregister(this);
-
-    // Note: OnBecameVisible/OnBecameInvisible only fire if the Renderer is on the same GameObject as this component.
-    private void OnBecameVisible() => _isVisible = true;
-
-    private void OnBecameInvisible() => _isVisible = false;
 
     public bool CheckBounds(Ray ray, out float distance)
     {
-        if (!_isVisible || _renderer == null)
+        if (!IsVisible)
         {
             distance = float.MaxValue;
             return false;
