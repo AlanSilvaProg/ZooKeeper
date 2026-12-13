@@ -109,6 +109,7 @@ MonoBehaviour:
   _renderer: {fileID: 4182110068449624235}
   _appearTween: {fileID: 8937527278270217606}
   _disappearTween: {fileID: 298685368486311623}
+  _starCostDisplayText: {fileID: 779651698655334489}
   _starCost: 10
 --- !u!114 &8937527278270217606
 MonoBehaviour:
