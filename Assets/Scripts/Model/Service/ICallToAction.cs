@@ -1,0 +1,4 @@
+interface ICallToAction
+{
+    void Show();
+}

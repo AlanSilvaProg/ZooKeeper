@@ -17,6 +17,7 @@ public class TweenAnimation : MonoBehaviour
     private int _loopsDone;
     private bool _isPlaying;
     private Action _finishCallbacks;
+    private CanvasGroup _canvasGroup;
 
     public bool IsPlaying => _isPlaying;
     public float TotalTime => _loops < 0 ? -1f : Mathf.Max(0f, _delay) + _duration * _loops;
@@ -137,8 +138,15 @@ public class TweenAnimation : MonoBehaviour
         {
             case TweenProperty.POSITION: return tr.localPosition;
             case TweenProperty.ROTATION: return tr.localEulerAngles;
+            case TweenProperty.ALPHA: return Vector3.one * GetCanvasGroup().alpha;
             default: return tr.localScale;
         }
+    }
+
+    private CanvasGroup GetCanvasGroup()
+    {
+        if (_canvasGroup == null) _canvasGroup = GetComponent<CanvasGroup>();
+        return _canvasGroup;
     }
 
     private void Apply(Vector3 value)
@@ -146,6 +154,9 @@ public class TweenAnimation : MonoBehaviour
         Transform tr = transform;
         switch (_property)
         {
+            case TweenProperty.ALPHA:
+                GetCanvasGroup().alpha = value.x;
+                break;
             case TweenProperty.POSITION:
                 tr.localPosition = value;
                 break;

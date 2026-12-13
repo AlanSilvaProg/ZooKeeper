@@ -38,11 +38,7 @@ public class AnimalTreatController : Service, IUnlockedAnimals
         _animals[_currentAnimalIndex].TreatFinished -= CurrentAnimalTreatFinished;
         _currentAnimalIndex++;
 
-        if(_currentAnimalIndex >= _animals.Length)
-        {
-            //ToDo Call To Action Service
-            return;
-        }
+        if (_currentAnimalIndex >= _animals.Length) return;
 
         _unlockButtonDisplayTween[_currentAnimalIndex].DisplayUnlockButton(NextAnimalUnlocked);
     }
@@ -52,5 +48,7 @@ public class AnimalTreatController : Service, IUnlockedAnimals
         _animals[_currentAnimalIndex].TreatFinished += CurrentAnimalTreatFinished;
         _animals[_currentAnimalIndex].EnableState(true);
         _unlocked.Add(_animals[_currentAnimalIndex]);
+
+        if (_currentAnimalIndex == _animals.Length - 1 && ServiceLocator.TryGet(out ICallToAction callToAction)) callToAction.Show();
     }
 }
