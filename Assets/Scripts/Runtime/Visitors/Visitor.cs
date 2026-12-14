@@ -32,6 +32,7 @@ public class Visitor : MonoBehaviour
     private IVisitorSpots _spots;
     private ICollectFlyEffect _flyEffect;
     private IInventory _inventory;
+    private ICallToAction _callToAction;
     private Camera _camera;
     private Vector3 _exit;
     private bool _isWalking;
@@ -205,6 +206,9 @@ public class Visitor : MonoBehaviour
     private void GiveStars(int amount, Vector3 origin)
     {
         if (amount <= 0) return;
+
+        if (_callToAction == null) ServiceLocator.TryGet(out _callToAction);
+        if (_callToAction != null && _callToAction.IsShowing) return;
 
         if (ServiceLocator.TryGet(out _flyEffect))
         {

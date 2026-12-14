@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -45,10 +46,24 @@ public class AnimalTreatController : Service, IUnlockedAnimals
 
     private void NextAnimalUnlocked()
     {
-        _animals[_currentAnimalIndex].TreatFinished += CurrentAnimalTreatFinished;
-        _animals[_currentAnimalIndex].EnableState(true);
-        _unlocked.Add(_animals[_currentAnimalIndex]);
+        Animal animal = _animals[_currentAnimalIndex];
+        bool last = _currentAnimalIndex == _animals.Length - 1;
 
-        if (_currentAnimalIndex == _animals.Length - 1 && ServiceLocator.TryGet(out ICallToAction callToAction)) callToAction.Show();
+        animal.TreatFinished += CurrentAnimalTreatFinished;
+        animal.EnableState(true);
+        _unlocked.Add(animal);
+
+        if (animal.TryGetFocusBounds(out Bounds bounds) && ServiceLocator.TryGet(out ICameraFocus focus))
+        {
+            focus.PlayFocusCinematic(bounds, animal.RevealDuration, last ? ShowCallToAction : (Action)null);
+            return;
+        }
+
+        if (last) ShowCallToAction();
+    }
+
+    private void ShowCallToAction()
+    {
+        if (ServiceLocator.TryGet(out ICallToAction callToAction)) callToAction.Show();
     }
 }

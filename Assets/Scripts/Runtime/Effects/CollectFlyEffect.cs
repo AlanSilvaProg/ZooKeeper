@@ -14,8 +14,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         public InventoryItemDisplay Display;
         public Vector2 Origin;
         public Vector2 Burst;
-        public Vector2 Control;
-        public Vector2 End;
+        public float Arc;
         public float Elapsed;
         public bool Started;
     }
@@ -37,6 +36,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
     private readonly Stack<Flyer> _pool = new Stack<Flyer>();
 
     private IInventory _inventory;
+    private IAudio _audio;
     private Camera _camera;
 
     public override void DoRegistry() => ServiceLocator.Register<ICollectFlyEffect>(this);
@@ -50,6 +50,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
     private void Start()
     {
         ServiceLocator.TryGet(out _inventory);
+        ServiceLocator.TryGet(out _audio);
         _camera = Camera.main;
     }
 
@@ -72,9 +73,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         }
 
         Vector3 screen = _camera.WorldToScreenPoint(worldPosition);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screen, null, out Vector2 origin);
-
-        Vector2 end = _container.InverseTransformPoint(display.Target.position);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screen, GetUiCamera(), out Vector2 origin);
 
         int count = Mathf.Min(amount, Mathf.Max(1, _maxFlyers));
         int share = amount / count;
@@ -93,12 +92,11 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
             flyer.Display = display;
             flyer.Origin = origin;
             flyer.Burst = origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-            flyer.End = end;
-            flyer.Control = (flyer.Burst + end) * 0.5f + Vector2.up * _arcHeight * UnityEngine.Random.Range(0.6f, 1.2f);
+            flyer.Arc = _arcHeight * UnityEngine.Random.Range(0.6f, 1.2f);
             flyer.Elapsed = -_stagger * i;
             flyer.Started = false;
             flyer.Image.sprite = display.Sprite;
-            flyer.Rect.anchoredPosition = origin;
+            SetPosition(flyer, origin);
             flyer.Rect.localScale = Vector3.zero;
 
             _active.Add(flyer);
@@ -143,7 +141,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         {
             float u = _burstDuration > 0f ? t / _burstDuration : 1f;
             float eased = 1f - (1f - u) * (1f - u);
-            flyer.Rect.anchoredPosition = Vector2.LerpUnclamped(flyer.Origin, flyer.Burst, eased);
+            SetPosition(flyer, Vector2.LerpUnclamped(flyer.Origin, flyer.Burst, eased));
             flyer.Rect.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, eased);
             return true;
         }
@@ -152,7 +150,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
 
         if (t < _holdDuration)
         {
-            flyer.Rect.anchoredPosition = flyer.Burst;
+            SetPosition(flyer, flyer.Burst);
             flyer.Rect.localScale = Vector3.one;
             return true;
         }
@@ -164,9 +162,28 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
 
         float e = f * f;
         float inv = 1f - e;
-        flyer.Rect.anchoredPosition = inv * inv * flyer.Burst + 2f * inv * e * flyer.Control + e * e * flyer.End;
+        Vector2 end = GetEnd(flyer.Display);
+        Vector2 control = (flyer.Burst + end) * 0.5f + Vector2.up * flyer.Arc;
+        SetPosition(flyer, inv * inv * flyer.Burst + 2f * inv * e * control + e * e * end);
         flyer.Rect.localScale = Vector3.one * Mathf.Lerp(1f, _endScale, e);
         return true;
+    }
+
+    private static void SetPosition(Flyer flyer, Vector2 position) => flyer.Rect.localPosition = new Vector3(position.x, position.y, 0f);
+
+    private Vector2 GetEnd(InventoryItemDisplay display)
+    {
+        RectTransform target = display.Target;
+        return _container.InverseTransformPoint(target.TransformPoint(target.rect.center));
+    }
+
+    private Camera GetUiCamera()
+    {
+        Canvas canvas = _container.GetComponentInParent<Canvas>();
+        if (canvas == null) return null;
+
+        canvas = canvas.rootCanvas;
+        return canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
     }
 
     private void Arrive(Flyer flyer)
@@ -174,6 +191,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         _inventory?.Collect(flyer.Type, flyer.Amount);
 
         flyer.Display.Hit();
+        if (flyer.Type == CollectableType.STAR) _audio?.Play(SoundType.STAR);
 
         flyer.Rect.gameObject.SetActive(false);
         _pool.Push(flyer);
@@ -189,6 +207,7 @@ public class CollectFlyEffect : Service, ICollectFlyEffect
         var flyer = new Flyer();
         flyer.Rect = go.GetComponent<RectTransform>();
         flyer.Rect.SetParent(_container, false);
+        flyer.Rect.anchorMin = flyer.Rect.anchorMax = flyer.Rect.pivot = new Vector2(0.5f, 0.5f);
         flyer.Rect.sizeDelta = _flyerSize;
 
         flyer.Image = go.GetComponent<Image>();

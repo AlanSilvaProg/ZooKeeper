@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class FeedingContainer : Clickable
 {
+    protected override int DefaultPriority => 1;
+
     [SerializeField] private CollectableType _resourceType;
     [SerializeField] private int _costPerClick = 1;
     [SerializeField] private int _capacity = 2;
@@ -14,6 +16,7 @@ public class FeedingContainer : Clickable
     private int _storedAmount = 0;
 
     private IInventory _inventory;
+    private IAudio _audio;
     private ContainerState _state = ContainerState.EMPTY;
 
     public int Capacity => _capacity;
@@ -39,6 +42,7 @@ public class FeedingContainer : Clickable
     private void Start()
     {
         ServiceLocator.TryGet(out _inventory);
+        ServiceLocator.TryGet(out _audio);
         SetState(_initialState);
     }
 
@@ -56,6 +60,7 @@ public class FeedingContainer : Clickable
         {
             _storedAmount += cost;
             StoredAmountChanged?.Invoke();
+            _audio?.Play(SoundType.FEED);
 
             if (_storedAmount >= _capacity)
             {

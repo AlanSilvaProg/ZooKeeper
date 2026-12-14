@@ -1,9 +1,20 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class InventoryService : Service, IInventory
 {
+    [Serializable]
+    private struct TypeLimit
+    {
+        public CollectableType Type;
+        public int Max;
+    }
+
+    [SerializeField] private TypeLimit[] _limits;
+
     private IDictionary<CollectableType, int> _inventory = new Dictionary<CollectableType, int>();
+    private ICallToAction _callToAction;
 
     public event Action InventoryUpdate;
 
@@ -13,8 +24,18 @@ public class InventoryService : Service, IInventory
     {
         if (quantity <= 0) return;
 
+        if (type == CollectableType.STAR)
+        {
+            if (_callToAction == null) ServiceLocator.TryGet(out _callToAction);
+            if (_callToAction != null && _callToAction.IsShowing) return;
+        }
+
         _inventory.TryGetValue(type, out int currentQuantity);
-        _inventory[type] = currentQuantity + quantity;
+        int next = (int)Mathf.Min((long)currentQuantity + quantity, GetLimit(type));
+
+        if (next <= currentQuantity) return;
+
+        _inventory[type] = next;
         InventoryUpdate?.Invoke();
     }
 
@@ -24,6 +45,20 @@ public class InventoryService : Service, IInventory
             return 0;
         return currentQuantity;
     }
+
+    public int GetLimit(CollectableType type)
+    {
+        if (type == CollectableType.STAR || _limits == null) return int.MaxValue;
+
+        for (int i = 0; i < _limits.Length; i++)
+        {
+            if (_limits[i].Type == type && _limits[i].Max > 0) return _limits[i].Max;
+        }
+
+        return int.MaxValue;
+    }
+
+    public bool IsFull(CollectableType type) => GetAmount(type) >= GetLimit(type);
 
     public bool Use(CollectableType type, int quantity)
     {

@@ -12,8 +12,8 @@ public static class Build {
     try {
       var wt = NamedBuildTarget.WebGL;
       PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
-      PlayerSettings.WebGL.decompressionFallback = false;
-      PlayerSettings.WebGL.template = "APPLICATION:Minimal";
+      PlayerSettings.WebGL.decompressionFallback = true;
+      PlayerSettings.WebGL.template = "PROJECT:ZooKeeper";
       PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
       PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
       PlayerSettings.WebGL.dataCaching = false;

@@ -23,6 +23,7 @@ public class TweenAnimation : MonoBehaviour
     public float TotalTime => _loops < 0 ? -1f : Mathf.Max(0f, _delay) + _duration * _loops;
 
     public event Action Completed;
+    public event Action Looped;
 
     private void Awake()
     {
@@ -94,6 +95,7 @@ public class TweenAnimation : MonoBehaviour
                 Finish();
                 return;
             }
+            Looped?.Invoke();
         }
         Evaluate(_elapsed / _duration);
     }

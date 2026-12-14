@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,6 +15,7 @@ public class AnimalNeedBalloon : MonoBehaviour
     [SerializeField] private GameObject _content;
     [SerializeField] private Image _icon;
     [SerializeField] private Image _fill;
+    [SerializeField] private TextMeshProUGUI _remainingText;
     [SerializeField] private NeedIcon[] _icons;
     [SerializeField] private TweenAnimation _showTween;
     [SerializeField] private TweenAnimation _hideTween;
@@ -24,6 +26,10 @@ public class AnimalNeedBalloon : MonoBehaviour
     private Action _hiddenCallback;
 
     public FeedingContainer Current => _current;
+    public bool IsShowing => _current != null && _content.activeSelf;
+    public Sprite IconSprite => _icon.sprite;
+    public float FillAmount => _fill.fillAmount;
+    public int Remaining => _current != null ? Mathf.Max(0, _current.Capacity - _current.StoredAmount) : 0;
 
     private void Awake()
     {
@@ -117,6 +123,8 @@ public class AnimalNeedBalloon : MonoBehaviour
         if (_current == null) return;
 
         _fill.fillAmount = _current.Capacity > 0 ? Mathf.Clamp01((float)_current.StoredAmount / _current.Capacity) : 0f;
+
+        if (_remainingText != null) _remainingText.SetText((Mathf.Max(0, _current.Capacity - _current.StoredAmount)).ToString());
     }
 
     private Sprite GetIcon(CollectableType type)

@@ -12,14 +12,62 @@ public class Animal : Clickable
     [SerializeField] private int _treatStarReward = 10;
     [SerializeField] private int _petStarReward = 2;
 
+    public FeedingContainer[] FeedingContainers => _feedingContainers;
+    public AnimalNeedBalloon NeedBalloon => _needBalloon;
     public Transform VisitorViewPoint => _visitorViewPoint;
 
     public event Action TreatFinished;
+    public event Action Petted;
 
     private IInventory _inventory;
     private ICollectFlyEffect _flyEffect;
+    private IAudio _audio;
+    private ICallToAction _callToAction;
     private bool _isActive;
     private bool _treatFinished;
+    private const float FlatBoundsHeight = 0.05f;
+
+    private static readonly System.Collections.Generic.List<Renderer> _focusRenderers = new System.Collections.Generic.List<Renderer>();
+
+    private Bounds _focusBounds;
+    private bool _hasFocusBounds;
+
+    public float RevealDuration => _revealSystem != null ? _revealSystem.Duration : 0f;
+
+    public bool TryGetFocusBounds(out Bounds bounds)
+    {
+        bounds = _focusBounds;
+        return _hasFocusBounds;
+    }
+
+    private void Awake() => CacheFocusBounds();
+
+    private void CacheFocusBounds()
+    {
+        GetComponentsInChildren(true, _focusRenderers);
+        _hasFocusBounds = false;
+
+        for (int i = 0; i < _focusRenderers.Count; i++)
+        {
+            Renderer current = _focusRenderers[i];
+            if (!(current is MeshRenderer) && !(current is SkinnedMeshRenderer)) continue;
+
+            Bounds bounds = current.bounds;
+            if (bounds.size.y < FlatBoundsHeight) continue;
+
+            if (!_hasFocusBounds)
+            {
+                _focusBounds = bounds;
+                _hasFocusBounds = true;
+            }
+            else
+            {
+                _focusBounds.Encapsulate(bounds);
+            }
+        }
+
+        _focusRenderers.Clear();
+    }
 
     private void Start()
     {
@@ -68,6 +116,7 @@ public class Animal : Clickable
 
         _treatFinished = true;
 
+        PlayAudio(SoundType.SUCCESS);
         PlayHappy();
         GiveStars(_treatStarReward);
         TreatFinished?.Invoke();
@@ -76,6 +125,7 @@ public class Animal : Clickable
     public void EnableState(bool state, bool showNeedImmediately = false)
     {
         gameObject.SetActive(state);
+        _revealSystem.SetRevealedObjectsActive(state);
 
         if (!state)
         {
@@ -90,7 +140,20 @@ public class Animal : Clickable
             return;
         }
 
+        PlayAudio(SoundType.REVEAL);
         _revealSystem.RevealSequence(ActivateNeeds);
+    }
+
+    private bool IsCallToActionShowing()
+    {
+        if (_callToAction == null) ServiceLocator.TryGet(out _callToAction);
+        return _callToAction != null && _callToAction.IsShowing;
+    }
+
+    private void PlayAudio(SoundType type)
+    {
+        if (_audio == null) ServiceLocator.TryGet(out _audio);
+        _audio?.Play(type);
     }
 
     private void ActivateNeeds()
@@ -105,8 +168,10 @@ public class Animal : Clickable
     {
         if (!_treatFinished || IsHappyPlaying()) return;
 
+        PlayAudio(SoundType.PET);
         PlayHappy();
         GiveStars(_petStarReward);
+        Petted?.Invoke();
     }
 
     private bool IsHappyPlaying()
@@ -129,7 +194,7 @@ public class Animal : Clickable
 
     private void GiveStars(int amount)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || IsCallToActionShowing()) return;
 
         if (ServiceLocator.TryGet(out _flyEffect))
         {
