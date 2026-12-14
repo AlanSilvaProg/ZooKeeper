@@ -25,6 +25,7 @@ public class Tutorial : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float _dragFromX = 0.25f;
     [SerializeField, Range(0f, 1f)] private float _dragToX = 0.75f;
     [SerializeField, Range(0f, 1f)] private float _dragY = 0.55f;
+    [SerializeField, Range(0.1f, 1f)] private float _dragMaxLength = 0.6f;
     [SerializeField] private float _dragCycle = 2.8f;
 
     [Header("Arrow")]
@@ -151,9 +152,12 @@ public class Tutorial : MonoBehaviour
     {
         float scale = ScaleFactor();
         float width = Screen.width;
-        float from = width * _dragFromX;
-        float to = width * _dragToX;
-        float y = Screen.height * _dragY;
+        float height = Screen.height;
+        float center = width * (_dragFromX + _dragToX) * 0.5f;
+        float half = Mathf.Min(width * (_dragToX - _dragFromX), height * _dragMaxLength) * 0.5f;
+        float from = center - half;
+        float to = center + half;
+        float y = height * _dragY;
 
         float slide = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SlideStart, SlideEnd, t));
         float x = Mathf.Lerp(from, to, slide);
@@ -202,8 +206,9 @@ public class Tutorial : MonoBehaviour
         float scale = ScaleFactor();
         float w = Screen.width;
         float h = Screen.height;
-        float marginX = w * _edgeMargin;
-        float marginY = h * _edgeMargin;
+        float margin = Mathf.Min(w, h) * _edgeMargin;
+        float marginX = margin;
+        float marginY = margin;
 
         Vector2 anchor = top + Vector2.up * _arrowOffset * scale;
         bool onScreen = anchor.x >= marginX && anchor.x <= w - marginX && anchor.y >= marginY && anchor.y <= h - marginY;

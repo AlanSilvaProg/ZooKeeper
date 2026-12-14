@@ -36,6 +36,7 @@ public static class Build {
 
       EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL);
       EditorUserBuildSettings.development = false;
+      if (Environment.GetEnvironmentVariable("ZK_NO_VISITORS") == "1") DisableVisitors();
       var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
         scenes = new[] { "Assets/Scenes/Main.unity" },
         locationPathName = "Build", target = BuildTarget.WebGL, options = BuildOptions.None });
@@ -43,5 +44,21 @@ public static class Build {
       code = r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1;
     } catch (Exception e) { Debug.LogError("BUILD EXCEPTION: " + e); }
     EditorApplication.Exit(code);
+  }
+
+  static void DisableVisitors() {
+    var scene = EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Single);
+    int count = 0;
+    foreach (var c in UnityEngine.Object.FindObjectsByType<VisitorControl>(FindObjectsInactive.Include, FindObjectsSortMode.None)) {
+      c.gameObject.SetActive(false);
+      count++;
+    }
+    foreach (var v in UnityEngine.Object.FindObjectsByType<Visitor>(FindObjectsInactive.Include, FindObjectsSortMode.None)) {
+      v.gameObject.SetActive(false);
+      count++;
+    }
+    EditorSceneManager.MarkSceneDirty(scene);
+    EditorSceneManager.SaveScene(scene);
+    Debug.Log("disabled " + count + " visitors");
   }
 }

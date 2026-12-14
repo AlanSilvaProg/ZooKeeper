@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 5b0f3c7a9d2e4a6f8c1d7e3b9a4f2c60
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - _background: {fileID: -2243392151308841655, guid: 934d32d2c6e585e4995de67ad355c9af, type: 3}
+  - _star: {fileID: 3802091392676919337, guid: 934d32d2c6e585e4995de67ad355c9af, type: 3}
+  - _font: {fileID: 11400000, guid: d6d1687705ffa7941bf7c2a68946cee2, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -7,6 +7,15 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
     {
         public Animal Animal;
         public IndicatorView View;
+        public AnimalNeedBalloon Balloon;
+        public Bounds Bounds;
+        public bool HasBounds;
+        public bool WasShowing;
+        public bool Stale = true;
+        public bool Projected;
+        public float MinX;
+        public float MaxX;
+        public float CenterY;
         public bool Shown;
         public float Side;
         public float Distance;
@@ -45,7 +54,17 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
     private Bounds _stationBounds;
     private bool _hasStation;
     private bool _stationShown;
+    private bool _stationStale = true;
+    private bool _stationProjected;
+    private float _stationMinX;
+    private float _stationMaxX;
+    private float _stationCenterY;
     private float _stationSide;
+    private Vector3 _lastCameraPosition;
+    private Quaternion _lastCameraRotation;
+    private float _lastFieldOfView;
+    private int _lastPixelWidth;
+    private int _lastPixelHeight;
     private int _placedLeftCount;
     private int _placedRightCount;
 
@@ -104,11 +123,49 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
         if (suppressed) HideAll();
         else
         {
+            if (HasCameraChanged()) MarkProjectionsStale();
+
+            SyncSlots();
             UpdateStation();
             UpdateAnimals();
         }
 
         TickAll(dt);
+    }
+
+    private bool HasCameraChanged()
+    {
+        Transform cameraTransform = _camera.transform;
+        Vector3 position = cameraTransform.position;
+        Quaternion rotation = cameraTransform.rotation;
+        float fieldOfView = _camera.fieldOfView;
+        int width = _camera.pixelWidth;
+        int height = _camera.pixelHeight;
+
+        if (position == _lastCameraPosition && rotation == _lastCameraRotation && fieldOfView == _lastFieldOfView &&
+            width == _lastPixelWidth && height == _lastPixelHeight)
+            return false;
+
+        _lastCameraPosition = position;
+        _lastCameraRotation = rotation;
+        _lastFieldOfView = fieldOfView;
+        _lastPixelWidth = width;
+        _lastPixelHeight = height;
+        return true;
+    }
+
+    private void MarkProjectionsStale()
+    {
+        _stationStale = true;
+
+        for (int i = 0; i < _slots.Count; i++) _slots[i].Stale = true;
+    }
+
+    private void SyncSlots()
+    {
+        int count = _unlocked != null ? _unlocked.Unlocked.Count : 0;
+
+        while (_slots.Count < count) CreateSlot(_unlocked.Unlocked[_slots.Count]);
     }
 
     private void HideAll()
@@ -132,11 +189,9 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
 
     private AnimalNeedBalloon FindNeedBalloon()
     {
-        if (_unlocked == null) return null;
-
-        for (int i = _unlocked.Unlocked.Count - 1; i >= 0; i--)
+        for (int i = _slots.Count - 1; i >= 0; i--)
         {
-            AnimalNeedBalloon balloon = _unlocked.Unlocked[i].NeedBalloon;
+            AnimalNeedBalloon balloon = _slots[i].Balloon;
             if (balloon != null && balloon.IsShowing) return balloon;
         }
 
@@ -147,14 +202,20 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
     {
         AnimalNeedBalloon balloon = FindNeedBalloon();
 
-        if (balloon == null || !_hasStation || !ProjectBounds(_stationBounds, out float minX, out float maxX, out float centerY))
+        if (balloon != null && _hasStation && _stationStale)
+        {
+            _stationProjected = ProjectBounds(_stationBounds, out _stationMinX, out _stationMaxX, out _stationCenterY);
+            _stationStale = false;
+        }
+
+        if (balloon == null || !_hasStation || !_stationProjected)
         {
             _stationShown = false;
             _stationView.SetShown(false);
             return;
         }
 
-        _stationShown = ShouldShow(_stationShown, minX, maxX, out _stationSide);
+        _stationShown = ShouldShow(_stationShown, _stationMinX, _stationMaxX, out _stationSide);
 
         if (!_stationShown)
         {
@@ -162,33 +223,50 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
             return;
         }
 
-        PlaceView(_stationView, _stationSide, centerY);
+        PlaceView(_stationView, _stationSide, _stationCenterY);
         _stationView.SetNeed(balloon.IconSprite, 0f, 0);
         _stationView.SetShown(true);
     }
 
     private void UpdateAnimals()
     {
-        int count = _unlocked != null ? _unlocked.Unlocked.Count : 0;
-
-        while (_slots.Count < count) CreateSlot(_unlocked.Unlocked[_slots.Count]);
-
         _candidates.Clear();
 
         for (int i = 0; i < _slots.Count; i++)
         {
             Slot slot = _slots[i];
-            AnimalNeedBalloon balloon = slot.Animal.NeedBalloon;
+            AnimalNeedBalloon balloon = slot.Balloon;
+            bool showing = balloon != null && balloon.IsShowing;
 
-            if (balloon == null || !balloon.IsShowing || !slot.Animal.TryGetWorldBounds(out Bounds bounds) ||
-                !ProjectBounds(bounds, out float minX, out float maxX, out float centerY))
+            if (!showing)
+            {
+                slot.WasShowing = false;
+                slot.Shown = false;
+                slot.View.SetShown(false);
+                continue;
+            }
+
+            if (!slot.WasShowing)
+            {
+                slot.WasShowing = true;
+                slot.HasBounds = slot.Animal.TryGetWorldBounds(out slot.Bounds);
+                slot.Stale = true;
+            }
+
+            if (slot.Stale)
+            {
+                slot.Projected = slot.HasBounds && ProjectBounds(slot.Bounds, out slot.MinX, out slot.MaxX, out slot.CenterY);
+                slot.Stale = false;
+            }
+
+            if (!slot.Projected)
             {
                 slot.Shown = false;
                 slot.View.SetShown(false);
                 continue;
             }
 
-            slot.Shown = ShouldShow(slot.Shown, minX, maxX, out slot.Side);
+            slot.Shown = ShouldShow(slot.Shown, slot.MinX, slot.MaxX, out slot.Side);
 
             if (!slot.Shown)
             {
@@ -197,8 +275,8 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
             }
 
             Vector3 balloonScreen = _camera.WorldToScreenPoint(balloon.transform.position);
-            slot.Y = balloonScreen.z > 0f ? balloonScreen.y : centerY;
-            slot.Distance = Mathf.Abs((minX + maxX) * 0.5f - _camera.pixelWidth * 0.5f);
+            slot.Y = balloonScreen.z > 0f ? balloonScreen.y : slot.CenterY;
+            slot.Distance = Mathf.Abs((slot.MinX + slot.MaxX) * 0.5f - _camera.pixelWidth * 0.5f);
             slot.View.SetNeed(balloon.IconSprite, balloon.FillAmount, balloon.Remaining);
 
             InsertSorted(slot);
@@ -234,7 +312,7 @@ public class OffscreenIndicators : Service, IOffscreenIndicators
         view.Owner = animal;
         view.Clicked += OnAnimalClicked;
 
-        _slots.Add(new Slot { Animal = animal, View = view });
+        _slots.Add(new Slot { Animal = animal, View = view, Balloon = animal.NeedBalloon });
     }
 
     private bool ShouldShow(bool currentlyShown, float minX, float maxX, out float side)

@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 using Random = UnityEngine.Random;
@@ -9,12 +8,10 @@ public class Visitor : MonoBehaviour
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private NavMeshAgent _agent;
-    [SerializeField] private GameObject _bubble;
-    [SerializeField] private TextMeshProUGUI _bubbleText;
     [SerializeField] private Vector2 _observeDuration = new Vector2(2f, 4f);
     [SerializeField] private Vector2 _randomStopDuration = new Vector2(1.5f, 3f);
     [SerializeField, Range(0f, 1f)] private float _randomStopChance = 0.15f;
-    [SerializeField] private Vector2 _speedRange = new Vector2(2.2f, 2.8f);
+    [SerializeField] private Vector2 _speedRange = new Vector2(3.4f, 4.2f);
     [SerializeField] private Vector2Int _walkingPriority = new Vector2Int(30, 90);
     [SerializeField] private int _standingPriority = 10;
     [SerializeField] private float _faceSpeed = 360f;
@@ -25,6 +22,7 @@ public class Visitor : MonoBehaviour
     [SerializeField] private int _slotRetries = 1;
     [SerializeField] private int _starReward = 1;
     [SerializeField] private float _bubbleDuration = 1.2f;
+    [SerializeField] private Vector3 _bubbleOffset = new Vector3(0f, 2.62f, 0f);
 
     private readonly int r_walkingAnimatorHash = Animator.StringToHash("Walk");
 
@@ -33,7 +31,7 @@ public class Visitor : MonoBehaviour
     private ICollectFlyEffect _flyEffect;
     private IInventory _inventory;
     private ICallToAction _callToAction;
-    private Camera _camera;
+    private IVisitorBubbles _bubbles;
     private Vector3 _exit;
     private bool _isWalking;
 
@@ -53,12 +51,11 @@ public class Visitor : MonoBehaviour
 
     public void StartBehaviour(Vector3 gatePoint)
     {
-        _camera = Camera.main;
         _exit = gatePoint + Vector3.right * _exitLaneOffset;
 
         ServiceLocator.TryGet(out _spots);
+        ServiceLocator.TryGet(out _bubbles);
 
-        _bubble.SetActive(false);
         _agent.speed = Random.Range(_speedRange.x, _speedRange.y);
         _agent.Warp(gatePoint);
         SetIsIdle();
@@ -191,16 +188,13 @@ public class Visitor : MonoBehaviour
 
     private IEnumerator Reward()
     {
-        if (_camera != null) _bubble.transform.rotation = _camera.transform.rotation;
+        Vector3 origin = transform.position + _bubbleOffset;
 
-        _bubbleText.SetText("+" + _starReward);
-        _bubble.SetActive(true);
+        _bubbles?.Show(origin, _starReward, _bubbleDuration);
 
-        GiveStars(_starReward, _bubble.transform.position);
+        GiveStars(_starReward, origin);
 
         yield return new WaitForSeconds(_bubbleDuration);
-
-        _bubble.SetActive(false);
     }
 
     private void GiveStars(int amount, Vector3 origin)
